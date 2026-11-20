@@ -16,13 +16,13 @@ class AdService extends ChangeNotifier {
   static const int rewardsForAdFreeDay = 5;
 
   // Debug builds use Google's test units so we never click our own live ads.
+  // Interstitial unit; the older .../9357968504 is an App Open unit and cannot load here.
   static const String _adUnitId = kReleaseMode
-      ? 'ca-app-pub-1498129057551982/9357968504'
+      ? 'ca-app-pub-1498129057551982/9101589574'
       : 'ca-app-pub-3940256099942544/1033173712';
-  // Release: paste the ID of the "Rewarded" unit created in AdMob. While it is
-  // empty the "earn an ad-free day" option stays hidden.
+  // While empty, the "earn an ad-free day" option stays hidden.
   static const String _rewardedUnitId = kReleaseMode
-      ? ''
+      ? 'ca-app-pub-1498129057551982/1630293661'
       : 'ca-app-pub-3940256099942544/5224354917';
 
   InterstitialAd? _interstitialAd;

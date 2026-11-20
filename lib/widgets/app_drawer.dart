@@ -143,7 +143,9 @@ class AppDrawer extends StatelessWidget {
             subtitle: Text(l10n.shareAppSubtitle),
             onTap: () {
               Navigator.pop(context);
-              Share.share(l10n.shareMessage(playStoreUrl), subject: l10n.appTitle);
+              SharePlus.instance.share(
+                ShareParams(text: l10n.shareMessage(playStoreUrl), subject: l10n.appTitle),
+              );
             },
           ),
           ListTile(

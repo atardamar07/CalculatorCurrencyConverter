@@ -34,7 +34,7 @@ Her sürümde:
 - **GitHub Pages:** Repo public olmalı. Settings → Pages → Branch: `main`, klasör: `/docs`. Ardından https://atardamar07.github.io/CalculatorCurrencyConverter/privacy-policy adresinin açıldığını kontrol et.
 - **AdMob:**
   - Privacy & messaging → European regulations bölümünde GDPR mesajı oluşturup yayınla. Bu yapılmazsa onay formu hiç çıkmaz.
-  - Bir **Ödüllü** reklam birimi oluştur ve ID'sini `lib/services/ad_service.dart` içindeki `_rewardedUnitId` sabitine yaz. ID boş kaldıkça "Reklamsız gün kazan" seçeneği gizli kalır.
+  - Reklam birimleri hazır ve `lib/services/ad_service.dart` içinde: geçiş `…/9101589574`, ödüllü `…/1630293661`. Eski `…/9357968504` bir "Uygulama açılış" birimidir, kullanılmıyor.
   - Uygulama mağazada yayınlanınca AdMob'da Play Store sayfasına bağla.
   - `app-ads.txt`: GitHub'da `atardamar07.github.io` adında bir repo aç, köküne `app-ads.txt` koy. İçeriği tek satır: `google.com, pub-1498129057551982, DIRECT, f08c47fec0942fa0`. Play mağaza sayfasındaki web sitesi alanına `https://atardamar07.github.io` yaz.
 - **Fiyat:** Play Console → Para kazanma → Uygulama içi ürünler → `remove_ads`.
