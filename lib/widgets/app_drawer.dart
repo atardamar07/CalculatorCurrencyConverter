@@ -30,7 +30,7 @@ class AppDrawer extends StatelessWidget {
         children: [
           DrawerHeader(
             decoration: BoxDecoration(
-              color: Theme.of(context).primaryColor,
+              color: Theme.of(context).colorScheme.primaryContainer,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,8 +38,8 @@ class AppDrawer extends StatelessWidget {
               children: [
                 Text(
                   l10n.appTitle,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onPrimaryContainer,
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                   ),
@@ -48,7 +48,7 @@ class AppDrawer extends StatelessWidget {
                 Text(
                   l10n.version(appVersion),
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.8),
+                    color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
                     fontSize: 14,
                   ),
                 ),

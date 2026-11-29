@@ -148,7 +148,7 @@ class _CurrencySelectionScreenState extends State<CurrencySelectionScreen> {
                         ),
                       ),
                       trailing: isSelected
-                          ? Icon(Icons.check, color: Theme.of(context).primaryColor)
+                          ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary)
                           : null,
                       onTap: () {
                         if (!isSelected) {

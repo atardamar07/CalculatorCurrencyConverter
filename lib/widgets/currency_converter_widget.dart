@@ -128,7 +128,7 @@ class _CurrencyConverterWidgetState extends State<CurrencyConverterWidget> {
     final selection = controller.selection;
     final appending = selection.isValid && selection.isCollapsed;
 
-    if (key == '✓') {
+    if (key == '=') {
       // Done - finish editing and deselect
       _isUserEditing[_selectedCurrency!] = false;
       setState(() {
@@ -342,19 +342,12 @@ class _CurrencyConverterWidgetState extends State<CurrencyConverterWidget> {
 
         final isSelected = _selectedCurrency == currency;
 
+        final scheme = Theme.of(context).colorScheme;
         return Container(
+          margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: BoxDecoration(
-            color: isSelected
-                ? Theme.of(context).primaryColor.withValues(alpha: 0.1)
-                : null,
-            border: isSelected
-                ? Border(
-                    left: BorderSide(
-                      color: Theme.of(context).primaryColor,
-                      width: 3,
-                    ),
-                  )
-                : null,
+            color: isSelected ? scheme.primaryContainer : null,
+            borderRadius: BorderRadius.circular(16),
           ),
           child: ListTile(
             leading: Text(
@@ -384,9 +377,9 @@ class _CurrencyConverterWidgetState extends State<CurrencyConverterWidget> {
                 ),
                 textAlign: TextAlign.right,
                 style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                  color: isSelected ? Theme.of(context).primaryColor : null,
+                  fontSize: 18,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? scheme.onPrimaryContainer : null,
                 ),
                 onChanged: (val) {
                   _isUserEditing[currency] = true;

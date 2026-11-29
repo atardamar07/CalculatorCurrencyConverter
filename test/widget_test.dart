@@ -32,7 +32,7 @@ Future<void> startApp(WidgetTester tester, {Locale? locale}) async {
 
 Future<void> pressKeys(WidgetTester tester, List<String> keys) async {
   for (final key in keys) {
-    await tester.tap(find.widgetWithText(ElevatedButton, key));
+    await tester.tap(find.widgetWithText(FilledButton, key));
     await tester.pump();
   }
 }
@@ -53,8 +53,8 @@ void main() {
   testWidgets('Arabic: right-to-left screen, keypad keeps calculator order', (tester) async {
     await startApp(tester, locale: const Locale('ar'));
     expect(Directionality.of(tester.element(find.byType(AppBar))), TextDirection.rtl);
-    final seven = tester.getCenter(find.widgetWithText(ElevatedButton, '7'));
-    final nine = tester.getCenter(find.widgetWithText(ElevatedButton, '9'));
+    final seven = tester.getCenter(find.widgetWithText(FilledButton, '7'));
+    final nine = tester.getCenter(find.widgetWithText(FilledButton, '9'));
     expect(seven.dx, lessThan(nine.dx));
     await pressKeys(tester, ['9', '×', '9', '=']);
     expect(find.text('81'), findsOneWidget);
@@ -73,5 +73,18 @@ void main() {
     expect(currency.baseCurrency, 'USD');
     expect(currency.amount, 0.5);
     expect(currency.convert('EUR'), closeTo(0.45, 1e-9));
+  });
+
+  testWidgets('keypad keeps its keys and size when switching to currencies', (tester) async {
+    await startApp(tester);
+    final keysBefore = find.byType(FilledButton).evaluate().length;
+    final sevenBefore = tester.getRect(find.widgetWithText(FilledButton, '7'));
+    await tester.tap(find.text('Currencies'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FilledButton).evaluate().length, keysBefore);
+    expect(tester.getRect(find.widgetWithText(FilledButton, '7')), sevenBefore);
+    // Operators have no meaning for an amount and are inactive.
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '+')).onPressed, isNull);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '7')).onPressed, isNotNull);
   });
 }

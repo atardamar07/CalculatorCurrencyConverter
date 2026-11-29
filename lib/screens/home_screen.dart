@@ -44,12 +44,10 @@ class _HomeScreenState extends State<HomeScreen> {
     ['1', '2', '3', '%', '+'],
     ['00', '0', '.', 'π', '='],
   ];
-  static const _currencyKeys = [
-    ['7', '8', '9', 'C'],
-    ['4', '5', '6', '⌫'],
-    ['1', '2', '3', '00'],
-    ['.', '0', '✓'],
-  ];
+  // In currency mode the same keypad types amounts; these keys have no meaning there.
+  static const _calculatorOnlyKeys = {
+    '÷', '×', '-', '+', '%', '^', '√', '(', ')', 'π', 'sin', 'cos', 'tan', 'log', 'ln',
+  };
 
   @override
   void initState() {
@@ -82,6 +80,10 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    // The active half is tinted; nothing moves or resizes when it changes.
+    Color sectionColor(ActiveMode mode) =>
+        _activeMode == mode ? scheme.surfaceContainerLow : scheme.surface;
     final calculatorSection = GestureDetector(
       onTap: () {
         setState(() {
@@ -89,7 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
         });
       },
       child: Container(
-        color: Theme.of(context).scaffoldBackgroundColor,
+        color: sectionColor(ActiveMode.calculator),
         // Numbers and keys keep calculator order in right-to-left languages.
         child: Directionality(
           textDirection: TextDirection.ltr,
@@ -104,7 +106,7 @@ class _HomeScreenState extends State<HomeScreen> {
         });
       },
       child: Container(
-        color: Theme.of(context).cardColor,
+        color: sectionColor(ActiveMode.currency),
         child: CurrencyConverterWidget(
           isActive: _activeMode == ActiveMode.currency,
           onCurrencyFieldTapped: () {
@@ -122,6 +124,19 @@ class _HomeScreenState extends State<HomeScreen> {
         // Long translations shrink instead of being cut off.
         title: FittedBox(fit: BoxFit.scaleDown, child: Text(l10n.appTitle)),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.functions),
+            tooltip: l10n.scientificMode,
+            isSelected: _isScientific,
+            style: _isScientific ? IconButton.styleFrom(
+              backgroundColor: scheme.primaryContainer,
+              foregroundColor: scheme.onPrimaryContainer,
+            ) : null,
+            onPressed: () => setState(() {
+              _isScientific = !_isScientific;
+              if (_isScientific) _activeMode = ActiveMode.calculator;
+            }),
+          ),
           IconButton(
             icon: const Icon(Icons.history),
             tooltip: l10n.history,
@@ -141,106 +156,24 @@ class _HomeScreenState extends State<HomeScreen> {
         top: false,
         child: Column(
           children: [
-            // Scientific Mode Switch - moved here to prevent overflow
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardColor,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
+            // Calculator and currency share the space above the keypad in a fixed ratio.
+            Expanded(flex: 2, child: calculatorSection),
+            Divider(height: 1, thickness: 1, color: scheme.outlineVariant),
+            Expanded(flex: 3, child: currencySection),
+            // One keypad with fixed keys and height for both halves.
+            SizedBox(
+              height: math.min(320.0, MediaQuery.sizeOf(context).height * 0.42),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+                child: Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: NumpadWidget(
+                    rows: _isScientific ? _scientificKeys : _standardKeys,
+                    disabledKeys: _activeMode == ActiveMode.currency ? _calculatorOnlyKeys : const {},
+                    onKeyPressed: _activeMode == ActiveMode.calculator
+                        ? _handleCalculatorKey
+                        : _handleCurrencyKey,
                   ),
-                ],
-              ),
-              child: SwitchListTile(
-                title: Text(
-                  l10n.scientificMode,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-                value: _isScientific,
-                onChanged: (val) {
-                  setState(() {
-                    _isScientific = val;
-                    // Switch to calculator mode when scientific mode is enabled
-                    if (val) {
-                      _activeMode = ActiveMode.calculator;
-                    }
-                  });
-                },
-                dense: true,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-            const Divider(height: 1, thickness: 1),
-            // Calculator and currency share the space above the keypad; while
-            // amounts are typed the calculator shrinks so more currencies fit.
-            Expanded(
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(
-                  end: _activeMode == ActiveMode.calculator ? 3 / 7 : 1 / 4,
-                ),
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeInOut,
-                builder: (context, calculatorShare, _) => Column(
-                  children: [
-                    Expanded(
-                      flex: (calculatorShare * 1000).round(),
-                      child: calculatorSection,
-                    ),
-                    const Divider(height: 1, thickness: 1),
-                    Expanded(
-                      flex: ((1 - calculatorShare) * 1000).round(),
-                      child: currencySection,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const Divider(height: 1, thickness: 1),
-            // Shared Numpad with animation
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeInOut,
-              // Short screens give part of the keypad's height to the currency list.
-              height: math.min(
-                _activeMode == ActiveMode.calculator ? 320.0 : 240.0,
-                MediaQuery.sizeOf(context).height * 0.42,
-              ),
-              padding: const EdgeInsets.all(8),
-              child: Directionality(
-                textDirection: TextDirection.ltr,
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  transitionBuilder:
-                      (Widget child, Animation<double> animation) {
-                        return FadeTransition(
-                          opacity: animation,
-                          child: SlideTransition(
-                            position: Tween<Offset>(
-                              begin: const Offset(0.0, 0.1),
-                              end: Offset.zero,
-                            ).animate(animation),
-                            child: child,
-                          ),
-                        );
-                      },
-                  // The keys never change, so typing does not rebuild them.
-                  child: _activeMode == ActiveMode.calculator
-                      ? NumpadWidget(
-                          key: ValueKey('calculator_numpad_$_isScientific'),
-                          rows: _isScientific ? _scientificKeys : _standardKeys,
-                          onKeyPressed: _handleCalculatorKey,
-                        )
-                      : NumpadWidget(
-                          key: const ValueKey('currency_numpad'),
-                          rows: _currencyKeys,
-                          onKeyPressed: _handleCurrencyKey,
-                        ),
                 ),
               ),
             ),

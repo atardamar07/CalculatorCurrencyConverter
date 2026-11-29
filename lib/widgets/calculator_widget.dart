@@ -45,7 +45,7 @@ class CalculatorWidget extends StatelessWidget {
                   calculatorProvider.expression,
                   style: TextStyle(
                     fontSize: 20,
-                    color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.6),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -61,9 +61,9 @@ class CalculatorWidget extends StatelessWidget {
               child: Text(
                 displayResult,
                 style: TextStyle(
-                  fontSize: 48,
-                  fontWeight: FontWeight.bold,
-                  color: Theme.of(context).textTheme.bodyLarge?.color,
+                  fontSize: 56,
+                  fontWeight: FontWeight.w300,
+                  color: Theme.of(context).colorScheme.onSurface,
                   height: 1.2,
                 ),
                 maxLines: 1,
