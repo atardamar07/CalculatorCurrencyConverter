@@ -9,7 +9,7 @@ import '../screens/settings_screen.dart';
 import '../services/ad_service.dart';
 import '../services/purchase_service.dart';
 
-const String appVersion = '1.1.0'; // keep in sync with the version in pubspec.yaml
+const String appVersion = '1.1.1'; // keep in sync with the version in pubspec.yaml
 const String privacyPolicyUrl =
     'https://atardamar07.github.io/CalculatorCurrencyConverter/privacy-policy';
 const String playStoreUrl =
