@@ -1,6 +1,7 @@
 # Play Store mağaza metinleri
 
-Play Console → Mağaza varlığı → Ana mağaza sayfası. Diğer diller: aynı sayfada "Çeviriler".
+Play Console → Mağaza girişleri → Varsayılan giriş. Diğer diller: dil menüsü → "Dilleri yönetin".
+Play'de ayrıca de-DE, es-ES, pt-BR, fr-FR, ru-RU, ar, hi-IN, id, it-IT, ja-JP çevirileri var (EN metnin çevirisi; başlıklar uygulamanın `appTitle` çevirileriyle aynı).
 Sınırlar: başlık 30, kısa açıklama 80, tam açıklama 4000 karakter.
 
 ## English (en-US)
