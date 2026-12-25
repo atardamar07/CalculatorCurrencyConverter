@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-// Material 3 themes generated from the logo's indigo; light and dark share one seed.
+// Material 3 themes generated from the logo's green; light and dark share one seed.
 class AppTheme {
-  static const Color seed = Color(0xFF5B5FD6);
+  static const Color seed = Color(0xFF0B7350);
 
   static ThemeData get lightTheme => _build(Brightness.light);
   static ThemeData get darkTheme => _build(Brightness.dark);
