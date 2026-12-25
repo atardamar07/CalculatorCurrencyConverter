@@ -14,6 +14,8 @@ class AdService extends ChangeNotifier {
   static const Duration _minInterval = Duration(minutes: 3);
   static const Duration _adFreePeriod = Duration(hours: 24);
   static const int rewardsForAdFreeDay = 5;
+  // Google does not pay for interstitial/rewarded ads held longer than this.
+  static const Duration _adMaxAge = Duration(hours: 1);
 
   // Debug builds use Google's test units so we never click our own live ads.
   // Interstitial unit; the older .../9357968504 is an App Open unit and cannot load here.
@@ -27,6 +29,8 @@ class AdService extends ChangeNotifier {
 
   InterstitialAd? _interstitialAd;
   RewardedAd? _rewardedAd;
+  DateTime? _interstitialLoadedAt;
+  DateTime? _rewardedLoadedAt;
   bool _adsRemoved = false; // set by PurchaseService
   bool _started = false;
   bool _privacyOptionsRequired = false;
@@ -105,6 +109,10 @@ class AdService extends ChangeNotifier {
     notifyListeners();
   }
 
+  @visibleForTesting
+  static bool isExpired(DateTime? loadedAt) =>
+      loadedAt == null || DateTime.now().difference(loadedAt) >= _adMaxAge;
+
   void _load() {
     if (!_started || _adsRemoved || inQuietPeriod || _interstitialAd != null) return;
     InterstitialAd.load(
@@ -116,6 +124,7 @@ class AdService extends ChangeNotifier {
             ad.dispose();
           } else {
             _interstitialAd = ad;
+            _interstitialLoadedAt = DateTime.now();
           }
         },
         onAdFailedToLoad: (error) => _interstitialAd = null, // retried at the next transition
@@ -128,6 +137,12 @@ class AdService extends ChangeNotifier {
     if (_adsRemoved || inQuietPeriod) return;
     final ad = _interstitialAd;
     if (ad == null) {
+      _load();
+      return;
+    }
+    if (isExpired(_interstitialLoadedAt)) {
+      ad.dispose();
+      _interstitialAd = null;
       _load();
       return;
     }
@@ -153,7 +168,10 @@ class AdService extends ChangeNotifier {
       adUnitId: _rewardedUnitId,
       request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
-        onAdLoaded: (ad) => _rewardedAd = ad,
+        onAdLoaded: (ad) {
+          _rewardedAd = ad;
+          _rewardedLoadedAt = DateTime.now();
+        },
         onAdFailedToLoad: (error) => _rewardedAd = null,
       ),
     );
@@ -163,6 +181,12 @@ class AdService extends ChangeNotifier {
   bool showRewardedAd() {
     final ad = _rewardedAd;
     if (ad == null) {
+      _loadRewarded();
+      return false;
+    }
+    if (isExpired(_rewardedLoadedAt)) {
+      ad.dispose();
+      _rewardedAd = null;
       _loadRewarded();
       return false;
     }

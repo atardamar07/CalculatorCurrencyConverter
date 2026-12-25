@@ -48,4 +48,10 @@ void main() {
     // 23 hours of first day left, then the earned 24
     expect(ads.adFreeUntil!.difference(DateTime.now()).inHours, inInclusiveRange(46, 47));
   });
+
+  test('ads older than one hour are discarded', () {
+    expect(AdService.isExpired(null), isTrue);
+    expect(AdService.isExpired(DateTime.now().subtract(const Duration(minutes: 59))), isFalse);
+    expect(AdService.isExpired(DateTime.now().subtract(const Duration(minutes: 61))), isTrue);
+  });
 }
