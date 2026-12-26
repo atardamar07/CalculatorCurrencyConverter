@@ -24,6 +24,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _isScientific = false;
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
+  bool _menuOpen = false;
   ActiveMode _activeMode = ActiveMode.calculator;
   Function(String)? _currencyNumpadHandler;
   String? _currencyNamesLocale;
@@ -119,65 +121,74 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
     );
-    return Scaffold(
-      appBar: AppBar(
-        // Long translations shrink instead of being cut off.
-        title: FittedBox(fit: BoxFit.scaleDown, child: Text(l10n.appTitle)),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.functions),
-            tooltip: l10n.scientificMode,
-            isSelected: _isScientific,
-            style: _isScientific ? IconButton.styleFrom(
-              backgroundColor: scheme.primaryContainer,
-              foregroundColor: scheme.onPrimaryContainer,
-            ) : null,
-            onPressed: () => setState(() {
-              _isScientific = !_isScientific;
-              if (_isScientific) _activeMode = ActiveMode.calculator;
-            }),
-          ),
-          IconButton(
-            icon: const Icon(Icons.history),
-            tooltip: l10n.history,
-            onPressed: () async {
-              await Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const HistoryScreen()),
-              );
-              AdService().showAtTransition();
-            },
-          ),
-        ],
-      ),
-      drawer: const AppDrawer(),
-      // Keeps the bottom keypad row above the system navigation bar (edge-to-edge on Android 15+).
-      body: SafeArea(
-        top: false,
-        child: Column(
-          children: [
-            // Calculator and currency share the space above the keypad in a fixed ratio.
-            Expanded(flex: 2, child: calculatorSection),
-            Divider(height: 1, thickness: 1, color: scheme.outlineVariant),
-            Expanded(flex: 3, child: currencySection),
-            // One keypad with fixed keys and height for both halves.
-            SizedBox(
-              height: math.min(320.0, MediaQuery.sizeOf(context).height * 0.42),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-                child: Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: NumpadWidget(
-                    rows: _isScientific ? _scientificKeys : _standardKeys,
-                    disabledKeys: _activeMode == ActiveMode.currency ? _calculatorOnlyKeys : const {},
-                    onKeyPressed: _activeMode == ActiveMode.calculator
-                        ? _handleCalculatorKey
-                        : _handleCurrencyKey,
+    // Android 16 leaves the app on back even with the menu open, unless the route says it handles back.
+    return PopScope(
+      canPop: !_menuOpen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _scaffoldKey.currentState?.closeDrawer();
+      },
+      child: Scaffold(
+        key: _scaffoldKey,
+        onDrawerChanged: (open) => setState(() => _menuOpen = open),
+        appBar: AppBar(
+          // Long translations shrink instead of being cut off.
+          title: FittedBox(fit: BoxFit.scaleDown, child: Text(l10n.appTitle)),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.functions),
+              tooltip: l10n.scientificMode,
+              isSelected: _isScientific,
+              style: _isScientific ? IconButton.styleFrom(
+                backgroundColor: scheme.primaryContainer,
+                foregroundColor: scheme.onPrimaryContainer,
+              ) : null,
+              onPressed: () => setState(() {
+                _isScientific = !_isScientific;
+                if (_isScientific) _activeMode = ActiveMode.calculator;
+              }),
+            ),
+            IconButton(
+              icon: const Icon(Icons.history),
+              tooltip: l10n.history,
+              onPressed: () async {
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const HistoryScreen()),
+                );
+                AdService().showAtTransition();
+              },
+            ),
+          ],
+        ),
+        drawer: const AppDrawer(),
+        // Keeps the bottom keypad row above the system navigation bar (edge-to-edge on Android 15+).
+        body: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              // Calculator and currency share the space above the keypad in a fixed ratio.
+              Expanded(flex: 2, child: calculatorSection),
+              Divider(height: 1, thickness: 1, color: scheme.outlineVariant),
+              Expanded(flex: 3, child: currencySection),
+              // One keypad with fixed keys and height for both halves.
+              SizedBox(
+                height: math.min(320.0, MediaQuery.sizeOf(context).height * 0.42),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: NumpadWidget(
+                      rows: _isScientific ? _scientificKeys : _standardKeys,
+                      disabledKeys: _activeMode == ActiveMode.currency ? _calculatorOnlyKeys : const {},
+                      onKeyPressed: _activeMode == ActiveMode.calculator
+                          ? _handleCalculatorKey
+                          : _handleCurrencyKey,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

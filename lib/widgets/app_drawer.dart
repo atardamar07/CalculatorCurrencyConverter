@@ -9,7 +9,7 @@ import '../screens/settings_screen.dart';
 import '../services/ad_service.dart';
 import '../services/purchase_service.dart';
 
-const String appVersion = '1.1.3'; // keep in sync with the version in pubspec.yaml
+const String appVersion = '1.1.4'; // keep in sync with the version in pubspec.yaml
 const String privacyPolicyUrl =
     'https://atardamar07.github.io/CalculatorCurrencyConverter/privacy-policy';
 const String playStoreUrl =
@@ -26,7 +26,8 @@ class AppDrawer extends StatelessWidget {
 
     return Drawer(
       child: ListView(
-        padding: EdgeInsets.zero,
+        // The header fills the status bar area; the last row must clear the navigation bar.
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
         children: [
           DrawerHeader(
             decoration: BoxDecoration(

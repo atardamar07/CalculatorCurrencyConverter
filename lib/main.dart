@@ -11,8 +11,10 @@ import 'services/purchase_service.dart';
 import 'utils/app_theme.dart';
 import 'screens/home_screen.dart';
 
-void main() async {
+void main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Android passes its SDK version (MainActivity); other platforms pass nothing.
+  AppTheme.darkNavigationIcons = args.isEmpty || int.parse(args.first) >= 26;
   // The one-screen layout needs portrait height on phones (tablets may still rotate).
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   runApp(const MyApp());

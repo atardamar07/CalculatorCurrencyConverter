@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:calculator_currency_converter/main.dart';
 import 'package:calculator_currency_converter/providers/currency_provider.dart';
+import 'package:calculator_currency_converter/utils/app_theme.dart';
 import 'package:calculator_currency_converter/widgets/currency_converter_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,5 +87,36 @@ void main() {
     // Operators have no meaning for an amount and are inactive.
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '+')).onPressed, isNull);
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '7')).onPressed, isNotNull);
+  });
+
+  testWidgets('last drawer row clears the navigation bar on edge-to-edge screens', (tester) async {
+    tester.view.padding = const FakeViewPadding(bottom: 144); // 48 dp, three-button bar
+    await startApp(tester);
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+    await tester.drag(find.text('Settings'), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.widgetWithText(ListTile, 'About')).bottom, lessThanOrEqualTo(640 - 48));
+  });
+
+  test('Android 7 keeps a black navigation bar under its white icons', () {
+    addTearDown(() => AppTheme.darkNavigationIcons = true);
+    Color? bar(ThemeData theme) => theme.appBarTheme.systemOverlayStyle!.systemNavigationBarColor;
+    expect(bar(AppTheme.lightTheme), AppTheme.lightTheme.colorScheme.surface);
+    AppTheme.darkNavigationIcons = false;
+    expect(bar(AppTheme.lightTheme), Colors.black);
+  });
+
+  testWidgets('back closes the menu instead of leaving the app', (tester) async {
+    await startApp(tester);
+    PopScope<Object?> scope() => tester.widget(find.byWidgetPredicate((w) => w is PopScope));
+    expect(scope().canPop, isTrue);
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+    expect(scope().canPop, isFalse); // Android asks this before leaving the app
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsNothing);
+    expect(scope().canPop, isTrue);
   });
 }

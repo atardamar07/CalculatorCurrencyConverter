@@ -1,5 +1,6 @@
 package com.minicoreapps.calculator
 
+import android.os.Build
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -7,6 +8,9 @@ import java.util.Currency
 import java.util.Locale
 
 class MainActivity : FlutterActivity() {
+    // main() gets the Android version; the theme needs it for the navigation bar.
+    override fun getDartEntrypointArgs() = listOf(Build.VERSION.SDK_INT.toString())
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         // Currency names in any language from Android's own locale data, so the
